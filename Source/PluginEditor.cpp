@@ -437,7 +437,9 @@ void AutoTune007Editor::resized()
     for (int i = 0; i < rangeButtons.size(); ++i)
     {
         const int col = i % 3, row = i / 3;
-        rangeButtons[i]->setBounds (I (22 + col * 92, 788 + row * 33, 86, 28));
+        rangeButtons[i]->setBounds (I (22.0f + static_cast<float> (col) * 92.0f,
+                                       788.0f + static_cast<float> (row) * 33.0f,
+                                       86.0f, 28.0f));
     }
 
     panels.add (R (310, 762, 120, 128));
@@ -449,7 +451,9 @@ void AutoTune007Editor::resized()
     for (int i = 0; i < 12; ++i)
     {
         const int col = i % 3, row = i / 3;
-        rootButtons[i]->setBounds (I (448 + col * 92, 788 + row * 25, 86, 22));
+        rootButtons[i]->setBounds (I (448.0f + static_cast<float> (col) * 92.0f,
+                                      788.0f + static_cast<float> (row) * 25.0f,
+                                      86.0f, 22.0f));
     }
 
     panels.add (R (736, 762, 180, 128));

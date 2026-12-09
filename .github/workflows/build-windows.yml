@@ -97,7 +97,10 @@ jobs:
           Copy-Item -Recurse $vst3 "$pkg/VST3/"
           Copy-Item $standalone "$pkg/Standalone/"
           Copy-Item "Installer/INSTALAR.bat", "Installer/LEIA-ME.txt", "MANUAL.md", "PRESETS_VOCAIS.md", "MIXAURA_FINAL_DSP_AUDIT.md" $pkg
-          Compress-Archive -Path $pkg -DestinationPath "MIX-AURA-AUTO-TUNE-007-Win64.zip" -Force
+          $zipPath = "MIX-AURA-AUTO-TUNE-007-Win64.zip"
+          Compress-Archive -Path $pkg -DestinationPath $zipPath -Force
+          $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipHash  $zipPath" | Set-Content -Encoding ascii "$zipPath.sha256"
 
       - name: Generate deterministic failure analysis and correction suggestions
         if: always()
@@ -113,6 +116,7 @@ jobs:
           name: mix-aura-auto-tune-007-ci-${{ github.run_number }}
           path: |
             MIX-AURA-AUTO-TUNE-007-Win64.zip
+            MIX-AURA-AUTO-TUNE-007-Win64.zip.sha256
             AUTO_FIX_SUGGESTIONS.md
             MIXAURA_FINAL_DSP_AUDIT.md
             ci-logs/

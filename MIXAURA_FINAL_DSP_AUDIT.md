@@ -3,29 +3,34 @@
 - **Data:** 2026-12-09
 - **Branch de trabalho:** `audit/mixaura-full-audio`
 - **Base:** commit `2340d7f`
-- **Resultado:** **Validação parcial aprovada no Linux; entrega Windows/FL Studio pendente.**
+- **Commit publicado:** `0dd97ee` (primeira execução Windows CI)
+- **Resultado:** **Build Windows e pluginval aprovados no commit publicado; revalidação após correção de warnings e FL Studio pendentes.**
 
 ## Quadro final de status
 
 | Etapa | Status | Evidência / limite |
 |---|---|---|
 | Build Release Linux, VST3/Standalone | **APROVADO** | Build anterior desta auditoria gerou os binários Linux; não são artefatos Windows. |
+| Build Release Windows x64, MSVC 2022 | **APROVADO (commit `0dd97ee`)** | Run [48212935938](https://github.com/conexaomusical28-lab/MIXAURA_TA-2001/actions/runs/48212935938) configurou e compilou VST3, Standalone e testes; encontrou quatro warnings C4244 no posicionamento da UI, corrigidos no working tree e aguardando rerun. |
+| CTest Windows | **APROVADO (commit `0dd97ee`)** | 5/5 testes passaram, em 21,17 s. |
+| pluginval Windows | **APROVADO (commit `0dd97ee`)** | Strictness 5: SUCCESS; editor, processamento, estado, automação e buses passaram. |
+| Licença estática no Windows CI | **APROVADO** | 13/13 verificações passaram; não foi feita chamada real ao servidor. |
 | CTest, PyTest e pluginval Linux | **APROVADO (execução anterior)** | CTest 5/5, PyTest 4/4 por gravação e pluginval strictness 5, conforme os resultados detalhados abaixo. |
 | PyTest na repetição desta publicação | **PENDENTE** | Os quatro casos foram descobertos, mas ignorados porque `MIXAURA_SOURCE_WAV` não está definido e os originais não estão no checkout. |
 | Buffers, taxas, latência do motor e segurança realtime exercitados | **APROVADO** | 32 combinações de buffer/taxa; medições e limites descritos abaixo. |
 | Presets em renders offline | **APROVADO** | Os 18 presets alteraram o sinal e não houve clipping nos dois arquivos. Isso não comprova qualidade subjetiva nem o comportamento de cada controle em DAW. |
-| Windows x64 com Visual Studio 2022/MSVC | **PENDENTE** | O ambiente atual é Linux; `cl`, MSBuild e Visual Studio não estão disponíveis. |
-| VST3/Standalone Windows, pluginval Windows e FL Studio/PDC | **PENDENTE** | Não executados neste ambiente; nenhum pacote Windows foi criado. |
+| Rebuild Windows após correção dos warnings | **PENDENTE** | A alteração explícita de conversões float foi feita após o run `48212935938`; aguarda nova CI. |
+| FL Studio/PDC em host | **PENDENTE** | Não executado; pluginval não substitui DAW e o relatório de latência do plugin antes da preparação foi 0. |
 | Escuta crítica e validação especializada de formantes | **PENDENTE** | Os WAVs foram medidos, mas não houve escuta humana nem análise dedicada de formantes. |
 | Serviço HTTPS e licença real | **PENDENTE** | Revisão estática do cliente passou; não foi feita chamada real ao servidor nem teste de licença de comprador. |
-| Workflow Windows na branch remota | **PENDENTE** | Antes desta publicação, não havia execução de Actions para `audit/mixaura-full-audio`; o workflow só será executável pelo GitHub após os arquivos serem publicados. |
+| Workflow Windows na branch remota | **APROVADO (run inicial)** | Workflow ativo e executado no commit `0dd97ee`; detalhes e logs estão no run acima. |
 
-Na tentativa de repetição nesta etapa, CMake Tools não conseguiu configurar o
+Na tentativa local desta etapa, CMake Tools não conseguiu configurar o
 projeto e não descobriu targets nem testes; o painel de diagnósticos não
-retornou erros CMake. Isso não substitui nem invalida os resultados Linux
-anteriores, mas significa que não foi possível repeti-los agora por essa
-integração. A revisão estática do licenciamento foi repetida localmente com
-**13/13 checks aprovados**. O runner PyTest repetido encontrou quatro casos,
+retornou erros CMake. A validação Windows foi então executada no runner real
+`windows-2022` por GitHub Actions. A revisão estática do licenciamento foi
+repetida localmente e no CI, com **13/13 checks aprovados**. O runner PyTest
+repetido encontrou quatro casos,
 mas marcou **4 skipped** por ausência do original WAV exigido; isso não é um
 resultado de sucesso de processamento nem altera o registro da execução
 anterior descrita neste relatório.
