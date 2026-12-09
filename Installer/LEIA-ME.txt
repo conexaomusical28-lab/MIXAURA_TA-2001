@@ -1,0 +1,34 @@
+MIX AURA AUTO TUNE 007 - Instalacao (Windows 10/11, 64 bits)
+
+Conteudo desta pasta:
+  VST3\MIX AURA AUTO TUNE 007.vst3   -> o plugin
+  Standalone\MIX AURA AUTO TUNE 007.exe -> versao de teste (abre sem DAW, usa microfone/placa de som)
+  INSTALAR.bat                        -> copia o plugin para a pasta VST3 do Windows
+
+Instalacao automatica:
+  1. Clique com o botao direito em INSTALAR.bat > Executar como administrador.
+
+Instalacao manual:
+  1. Copie a pasta "MIX AURA AUTO TUNE 007.vst3" para C:\Program Files\Common Files\VST3\
+
+No FL Studio:
+  1. Options > Manage plugins > Find plugins (ou "Find more plugins").
+  2. Procure "MIX AURA AUTO TUNE 007" e marque a estrela para favoritar.
+  3. Insira no slot do Mixer da faixa de voz.
+
+Teste rapido sem DAW:
+  Abra Standalone\MIX AURA AUTO TUNE 007.exe, clique em Options para escolher
+  entrada/saida de audio e cante com fones de ouvido.
+
+Dicas: Retune 20-50 ms e Humanize 20-40% para voz natural; Retune 0 ms para correcao rapida.
+Latencia ~27 ms, compensada automaticamente pela DAW.
+
+
+Ativação da licença:
+  1. Abra o plugin no FL Studio.
+  2. Informe o e-mail utilizado na compra e a chave individual de licença.
+  3. A ativação é validada online pelo servidor Mix Aura por HTTPS.
+  4. A chave fica armazenada cifrada pelo Windows DPAPI e é revalidada online na inicialização e periodicamente.
+  5. Sem confirmação online válida, o plugin mantém o áudio seco (bypass), sem interromper a sessão.
+
+Não há senha mestra nem credenciais da Faaze dentro do VST3.
