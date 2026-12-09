@@ -3,27 +3,28 @@
 - **Data:** 2026-12-09
 - **Branch de trabalho:** `audit/mixaura-full-audio`
 - **Base:** commit `2340d7f`
-- **Commit publicado:** `0dd97ee` (primeira execução Windows CI)
-- **Resultado:** **Build Windows e pluginval aprovados no commit publicado; revalidação após correção de warnings e FL Studio pendentes.**
+- **Commit publicado:** `6262376` (código final validado no Windows CI)
+- **Resultado:** **Build/CTest/pluginval Windows e pacote VST3+Standalone aprovados; FL Studio e validações auditivas ainda pendentes.**
 
 ## Quadro final de status
 
 | Etapa | Status | Evidência / limite |
 |---|---|---|
 | Build Release Linux, VST3/Standalone | **APROVADO** | Build anterior desta auditoria gerou os binários Linux; não são artefatos Windows. |
-| Build Release Windows x64, MSVC 2022 | **APROVADO (commit `0dd97ee`)** | Run [48212935938](https://github.com/conexaomusical28-lab/MIXAURA_TA-2001/actions/runs/48212935938) configurou e compilou VST3, Standalone e testes; encontrou quatro warnings C4244 no posicionamento da UI, corrigidos no working tree e aguardando rerun. |
-| CTest Windows | **APROVADO (commit `0dd97ee`)** | 5/5 testes passaram, em 21,17 s. |
-| pluginval Windows | **APROVADO (commit `0dd97ee`)** | Strictness 5: SUCCESS; editor, processamento, estado, automação e buses passaram. |
+| Build Release Windows x64, MSVC 2022 | **APROVADO (commit `6262376`)** | Run [48214041179](https://github.com/conexaomusical28-lab/MIXAURA_TA-2001/actions/runs/48214041179) configurou e compilou VST3, Standalone e testes com MSVC 19.44.35230; sem warnings de compilação no log final. |
+| CTest Windows | **APROVADO (commit `6262376`)** | 5/5 testes passaram, em 26,68 s. |
+| pluginval Windows | **APROVADO (commit `6262376`)** | Strictness 5: SUCCESS; editor, processamento (44,1/48/96 kHz; blocos 64–1024), estado, automação e buses passaram. |
+| Pacote Win64 VST3 + Standalone | **APROVADO (run `48214041179`)** | ZIP e manifesto SHA-256 gerados; contém plugin, Standalone, instalador `.bat`, manual, presets e este relatório. Não é instalador MSI. |
 | Licença estática no Windows CI | **APROVADO** | 13/13 verificações passaram; não foi feita chamada real ao servidor. |
 | CTest, PyTest e pluginval Linux | **APROVADO (execução anterior)** | CTest 5/5, PyTest 4/4 por gravação e pluginval strictness 5, conforme os resultados detalhados abaixo. |
 | PyTest na repetição desta publicação | **PENDENTE** | Os quatro casos foram descobertos, mas ignorados porque `MIXAURA_SOURCE_WAV` não está definido e os originais não estão no checkout. |
 | Buffers, taxas, latência do motor e segurança realtime exercitados | **APROVADO** | 32 combinações de buffer/taxa; medições e limites descritos abaixo. |
 | Presets em renders offline | **APROVADO** | Os 18 presets alteraram o sinal e não houve clipping nos dois arquivos. Isso não comprova qualidade subjetiva nem o comportamento de cada controle em DAW. |
-| Rebuild Windows após correção dos warnings | **PENDENTE** | A alteração explícita de conversões float foi feita após o run `48212935938`; aguarda nova CI. |
+| Rebuild Windows após correção dos warnings | **APROVADO** | Run `48214041179` recompilou o commit `6262376`; o build log não contém warnings ou erros. |
 | FL Studio/PDC em host | **PENDENTE** | Não executado; pluginval não substitui DAW e o relatório de latência do plugin antes da preparação foi 0. |
 | Escuta crítica e validação especializada de formantes | **PENDENTE** | Os WAVs foram medidos, mas não houve escuta humana nem análise dedicada de formantes. |
 | Serviço HTTPS e licença real | **PENDENTE** | Revisão estática do cliente passou; não foi feita chamada real ao servidor nem teste de licença de comprador. |
-| Workflow Windows na branch remota | **APROVADO (run inicial)** | Workflow ativo e executado no commit `0dd97ee`; detalhes e logs estão no run acima. |
+| Workflow Windows na branch remota | **APROVADO** | Run `48214041179` terminou com conclusão `success` no commit `6262376`; logs e artefatos estão disponíveis no GitHub Actions. |
 
 Na tentativa local desta etapa, CMake Tools não conseguiu configurar o
 projeto e não descobriu targets nem testes; o painel de diagnósticos não
@@ -33,24 +34,46 @@ repetida localmente e no CI, com **13/13 checks aprovados**. O runner PyTest
 repetido encontrou quatro casos,
 mas marcou **4 skipped** por ausência do original WAV exigido; isso não é um
 resultado de sucesso de processamento nem altera o registro da execução
-anterior descrita neste relatório.
+anterior descrita neste relatório. O primeiro build Windows detectou quatro
+warnings C4244 em coordenadas da interface; foram corrigidos com conversões
+explícitas e o segundo build, no commit `6262376`, passou sem warnings.
 
 ## Resumo
 
 O projeto completo foi extraído do ZIP anexado para a árvore deste workspace,
 sem criar um projeto paralelo. A auditoria encontrou e corrigiu bloqueios de
 compilação e de teste. O build Release local gerou VST3 e Standalone **Linux
-x86_64**; os testes CTest, PyTest e pluginval Linux passaram.
+x86_64**; depois, o GitHub Actions compilou os alvos **Windows x64** e gerou
+um ZIP contendo o VST3 e Standalone, validado pelo pluginval Windows.
 
 O `TuneEngine` foi exercitado com os dois áudios fornecidos e com os 18 presets.
 Foram produzidas quatro comparações WAV e dois CSVs com medidas de cada preset.
 Os originais permaneceram somente leitura.
 
-**Não é uma aprovação final do produto:** este ambiente não tem Visual Studio
-2022, MSBuild, pluginval Windows ou FL Studio. Portanto, não foi produzido nem
-validado o VST3 Windows x64, instalador ou ZIP Windows. O áudio real foi
-processado diretamente pelo `TuneEngine` compilado do projeto, não por uma
-instância do plugin carregada numa DAW. Não houve avaliação auditiva humana.
+**Ainda não é aprovação final para uso no FL Studio:** a compilação, CTest e
+pluginval Windows passaram, mas o plugin não foi aberto no FL Studio. O pacote
+contém VST3 e Standalone Windows x64, além de um instalador em lote, não um MSI.
+O áudio real foi processado diretamente pelo `TuneEngine`, não por uma instância
+do plugin carregada numa DAW. Não houve avaliação auditiva humana nem consulta
+real ao servidor de licenças.
+
+## Publicação e inventário
+
+O projeto está publicado em
+`conexaomusical28-lab/MIXAURA_TA-2001`, branch `audit/mixaura-full-audio`,
+commit `6262376`. A árvore remota contém **53 arquivos**: 27 arquivos em
+`Source/` (DSP, detecção/correção de pitch, interface, parâmetros, presets,
+processador e licença), sete fontes de testes, o workflow Windows, CMake,
+scripts, recursos, instaladores e documentação. `CMakeLists.txt`,
+`Source/PluginProcessor.cpp` e `.github/workflows/build-windows.yml` foram
+confirmados via GitHub API.
+
+A varredura de publicação não encontrou padrões conhecidos de chaves privadas,
+tokens ou credenciais; os 13 checks estáticos de licenciamento também passaram.
+Isso não é garantia contra todo formato desconhecido de segredo. **Nenhum WAV,
+MP4 ou CSV derivado de gravações foi publicado.** Esses dados, caches locais e
+resultados de teste ignorados continuam preservados no workspace. O workflow
+não os inclui nos artefatos do Actions.
 
 ## Problemas encontrados e correções
 
@@ -96,15 +119,19 @@ arriscada. Isso **não** equivale a uma avaliação subjetiva de qualidade.
 | PyTest — WAV fornecido | **4/4 aprovados.** |
 | PyTest — MP4 decodificado | **4/4 aprovados.** |
 | pluginval Linux | **Strictness 5: SUCCESS**, incluindo abertura fria/quente, editor, processamento, estado, automação e buses. Rodou em Xvfb. |
-| VS 2022 / Windows x64 | **Pendente:** ferramentas não disponíveis neste Linux. |
-| pluginval Windows / FL Studio | **Pendente:** não executados. |
-| ZIP Windows / instalador | **Não gerados:** não há binários Windows validados para empacotar. |
+| VS 2022 / Windows x64 | **Aprovado:** Visual Studio 2022 / MSVC 19.44.35230, Release x64; VST3, Standalone e testes construídos no run `48214041179`. |
+| CTest Windows | **5/5 aprovados**, 26,68 s. |
+| pluginval Windows | **Strictness 5: SUCCESS** no VST3 x64; a subverificação SDK VST3 foi ignorada porque o caminho do validador SDK não foi configurado. |
+| ZIP Windows | **Gerado:** VST3, Standalone, instalador `.bat`, manual, presets e relatório; manifesto SHA-256 separado no artefato CI. |
+| FL Studio / PDC | **Pendente:** não há FL Studio neste ambiente. |
 
 O pluginval Linux executou seus casos de áudio em 44,1/48/96 kHz e buffers
 64–1024. A mensagem “Reported latency: 0” aparece na consulta de informações
 antes da preparação de áudio; a latência após `prepareToPlay()` foi verificada
-separadamente por impulso no motor, abaixo. A execução Linux não substitui
-pluginval Windows ou teste em FL Studio.
+separadamente por impulso no motor, abaixo. O pluginval Windows também reportou
+latência 0 na consulta de informações pré-preparação; não mediu PDC em host.
+Nenhuma execução de pluginval, Linux ou Windows, substitui o teste de latência
+e compensação no FL Studio.
 
 ## CTest, buffers, taxas e tempo real
 
@@ -252,18 +279,19 @@ licenças individuais online.
 
 ## Pendências para aprovação de release
 
-1. Compilar no Windows x64 com Visual Studio 2022 e CMake, em Release.
-2. Executar CTest, PyTest e pluginval Windows strictness 5 no binário Windows.
-3. Instanciar o VST3 em host Windows/FL Studio e verificar carregamento,
-   persistência e PDC no host.
-4. Fazer escuta crítica A/B/C em monitoramento apropriado e avaliação vocal
-   especializada de consoantes, notas sustentadas, vibrato e timbre/formantes.
-5. Medir a latência do plugin em host Windows nos modos ativado, bypass e
-   licenciamento, e confirmar a compensação no FL Studio.
-6. Só depois gerar `MIX-AURA-AUTO-TUNE-007-Win64.zip` com os binários Windows
-   efetivamente testados.
+1. Abrir o VST3 no FL Studio em Windows e testar interface, controles, presets,
+   reprodução/gravação e estabilidade.
+2. Medir latência e confirmar PDC no FL Studio nos modos processado, bypass e
+   licenciamento; o pluginval não cobre essa medição de host.
+3. Fazer escuta crítica A/B/C e avaliação vocal especializada de consoantes,
+   notas sustentadas, vibrato e timbre/formantes.
+4. Executar PyTest com o original WAV configurado; nesta etapa os quatro casos
+   foram skipped porque a gravação original não está presente no checkout.
+5. Testar ativação/validação HTTPS real e persistência de licença em Windows
+   com licença de teste autorizada. Os checks atuais são estáticos.
 
 **Conclusão:** as correções de compilação foram aplicadas; DSP, buffers,
-latência do motor, renders offline, presets, sanitizers e pluginval Linux
-passaram nas verificações listadas. O produto continua **não aprovado para
-entrega Windows/FL Studio** até resolver as pendências acima.
+latência do motor, renders offline, presets, sanitizers, build Windows, CTest
+Windows e pluginval Windows passaram nas verificações listadas. O pacote
+Win64 foi gerado, mas o produto continua **não aprovado como validado no FL
+Studio** até resolver as pendências acima.
